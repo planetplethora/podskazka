@@ -350,6 +350,34 @@ a{color:inherit;text-decoration:none}
   .footer .quote{margin-bottom:8px}
 }
 </style>
+
+<style id="mobile-spheres-fix">
+@media (max-width: 640px){
+  .topic-map{
+    display:grid !important;
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:18px 14px !important;
+    height:auto !important;
+    min-height:0 !important;
+    padding:18px 4px 8px !important;
+    overflow:visible !important;
+  }
+  .topic-map .topic,
+  .topic-map .sphere,
+  .topic-map button{
+    position:relative !important;
+    inset:auto !important;
+    left:auto !important;
+    right:auto !important;
+    top:auto !important;
+    bottom:auto !important;
+    transform:none !important;
+    margin:0 auto !important;
+    max-width:100% !important;
+  }
+}
+</style>
+
 </head>
 <body>
 <div class="const-bg">
@@ -381,7 +409,7 @@ a{color:inherit;text-decoration:none}
 <section class="hero">
   <span class="script">Ася,</span>
   <h1>Что мне сегодня нужно услышать?</h1>
-  <p>Выбери волнующую тему, которая волнует тебя сейчас. Я дам тебе подсказку, вопрос, практику и маленький шаг — а потом ещё одну, если захочешь.</p>
+  <p>Выбери тему, которая занимает тебя сейчас. Я дам подсказку, вопрос, практику и маленький шаг.. Я дам тебе подсказку, вопрос, практику и маленький шаг — а потом ещё одну, если захочешь.</p>
   <div class="mini-note">персональный генератор подсказок</div>
 </section>
 
@@ -455,7 +483,7 @@ a{color:inherit;text-decoration:none}
       </div>
 
       <div class="result-actions">
-        <button class="btn" id="moreBtn">Ася, дай ещё одну подсказку ✦</button>
+        <button class="btn" id="moreBtn">Посмотреть на ситуацию иначе ✦</button>
         <button class="btn alt" id="changeSituation">Сменить ситуацию</button>
       </div>
     </div>
@@ -472,7 +500,7 @@ a{color:inherit;text-decoration:none}
 
 <footer class="footer">
   <div class="quote">«Не находишь ответ в себе? Возможно, звёзды подскажут, где его искать»</div>
-  <div class="handle">@planetpethora</div>
+  <div class="handle">@planetplethora</div>
 </footer>
 </div>
 
@@ -625,6 +653,57 @@ window.addEventListener("resize",()=>{
 
 drawMap();
 </script>
+
+<script id="copy-result-feature">
+document.addEventListener("DOMContentLoaded", function () {
+  const buttons = Array.from(document.querySelectorAll("button, a"));
+  const repeat = buttons.find(el =>
+    (el.textContent || "").trim().includes("Посмотреть на ситуацию иначе")
+  );
+  if (!repeat || document.getElementById("copyResultBtn")) return;
+
+  const copy = document.createElement("button");
+  copy.id = "copyResultBtn";
+  copy.type = "button";
+  copy.className = repeat.className;
+  copy.textContent = "Скопировать результат";
+  copy.style.marginLeft = "10px";
+
+  copy.addEventListener("click", async function () {
+    const result =
+      document.querySelector(".result-card") ||
+      document.querySelector(".result") ||
+      repeat.closest("section") ||
+      repeat.parentElement;
+
+    const text = (result ? result.innerText : document.body.innerText)
+      .replace("Скопировать результат", "")
+      .replace("Посмотреть на ситуацию иначе", "")
+      .trim();
+
+    try {
+      await navigator.clipboard.writeText(text);
+      const old = copy.textContent;
+      copy.textContent = "Скопировано ✓";
+      setTimeout(() => copy.textContent = old, 1800);
+    } catch (e) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+      copy.textContent = "Скопировано ✓";
+      setTimeout(() => copy.textContent = "Скопировать результат", 1800);
+    }
+  });
+
+  repeat.insertAdjacentElement("afterend", copy);
+});
+</script>
+
 </body>
 </html>
 <style>
